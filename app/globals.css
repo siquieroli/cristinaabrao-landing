@@ -681,7 +681,7 @@ body {
 /* ── WhatsApp FAB ── */
 .whatsapp-fab {
   position: fixed;
-  bottom: 1.75rem;
+  bottom: 5rem; /* acima do selo "Powered by Netlify" do plano gratuito */
   right: 1.75rem;
   z-index: 999;
   display: flex;
