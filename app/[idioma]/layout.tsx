@@ -9,9 +9,10 @@ import "../globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--fonte" });
 
-// Só existem os três idiomas; qualquer outro endereço é 404.
-export const dynamicParams = false;
-export const generateStaticParams = () => IDIOMAS.map((idioma) => ({ idioma }));
+// Nenhuma página é gerada no build, porque ali a Netlify não dá acesso ao que foi salvo no painel.
+// Cada idioma é gerado no primeiro acesso e fica em cache até o painel salvar. Outro endereço é 404.
+export const dynamic = "force-static";
+export const generateStaticParams = () => [];
 
 export async function generateMetadata({ params }: LayoutProps<"/[idioma]">): Promise<Metadata> {
   const { idioma } = await params;

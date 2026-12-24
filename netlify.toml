@@ -1,3 +1,4 @@
 [build]
-  command = "npm run build"
+  # Sem cache local: ele poderia levar um conteúdo antigo para o ar.
+  command = "rm -rf .next && npm run build"
   publish = ".next"
