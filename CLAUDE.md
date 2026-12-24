@@ -38,3 +38,9 @@ A documentação da versão instalada do Next.js está em `node_modules/next/dis
 - `BLOB_READ_WRITE_TOKEN` ou `BLOB_STORE_ID`: criadas ao conectar o Blob ao projeto na Vercel.
 
 Mudou uma variável na Vercel, publique de novo.
+
+## Publicação
+
+- No ar em https://landing-psi-ochre.vercel.app (projeto Vercel `cristinaabrao-landing`). O GitHub **não** está conectado à Vercel: enviar código não publica.
+- Para publicar: `npx vercel deploy --prod`
+- O conteúdo do painel no ar fica no Blob `cristina-conteudo`, ligado só à produção: publicar de novo não apaga o que foi salvo.
