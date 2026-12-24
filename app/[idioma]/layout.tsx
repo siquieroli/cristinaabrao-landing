@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { notFound } from "next/navigation";
-import Script from "next/script";
+import { CarregarIcones } from "@/componentes/CarregarIcones";
 import { ehIdioma, enderecoDe, IDIOMAS, LANG } from "@/conteudo/idiomas";
 import { traduzir } from "@/conteudo/traduzir";
 import { lerSite } from "@/servidor/conteudo";
@@ -37,7 +37,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[id
     <html lang={LANG[idioma]} className={inter.variable}>
       <body>
         {children}
-        <Script src="https://cdn.jsdelivr.net/npm/iconify-icon@2/dist/iconify-icon.min.js" />
+        <CarregarIcones />
       </body>
     </html>
   );
