@@ -5,7 +5,7 @@ import { updateTag } from "next/cache";
 import { grupoDe, valorEm, type Campo, type Grupo } from "@/conteudo/campos";
 import { IDIOMAS } from "@/conteudo/idiomas";
 import type { Site } from "@/conteudo/site";
-import { Conflito, gravarConteudo, gravarFoto, podeGravar } from "./armazenamento";
+import { Conflito, gravarConteudo, gravarFoto } from "./armazenamento";
 import { lerDocumento, TAG } from "./conteudo";
 import { fecharSessao, temSessao } from "./sessao";
 
@@ -31,7 +31,6 @@ export async function retomar(): Promise<Estado | null> {
 
 async function alterar(mudar: (site: Site, anterior: Site | null) => Site | Promise<Site>): Promise<Resposta> {
   if (!(await temSessao())) return { ok: false, erro: "Sua sessão terminou. Entre de novo.", saiu: true };
-  if (!podeGravar()) return falha("O armazenamento ainda não foi conectado a este site.");
   try {
     const { site, anterior, etag } = await lerDocumento();
     const novo = await mudar(structuredClone(site), anterior);

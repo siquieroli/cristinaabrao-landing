@@ -1,16 +1,16 @@
 import "server-only";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { BlobPreconditionFailedError, get, put } from "@vercel/blob";
+import { getStore } from "@netlify/blobs";
 
-// Na Vercel, tudo vai para um Blob privado. No computador, para a pasta .dados.
-const temBlob = () => Boolean(process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN);
+// Na Netlify, tudo vai para o Netlify Blobs. No computador, para a pasta .dados.
+// Se a Netlify não der acesso ao armazenamento, a leitura falha: melhor que publicar o texto inicial por engano.
+const naNetlify = () => Boolean(process.env.NETLIFY || process.env.SITE_ID || process.env.NETLIFY_BLOBS_CONTEXT);
+const loja = () => getStore({ name: "painel", consistency: "strong" });
 const PASTA = path.join(process.cwd(), ".dados");
 const CONTEUDO = "conteudo.json";
 
 export class Conflito extends Error {}
-
-export const podeGravar = () => temBlob() || !process.env.VERCEL;
 
 async function lerLocal(nome: string) {
   try {
@@ -29,40 +29,31 @@ async function gravarLocal(nome: string, dados: string | Buffer) {
 
 /** Devolve null se nada foi salvo ainda. Falhas de rede são lançadas, para o site não voltar ao texto inicial. */
 export async function lerConteudo(): Promise<{ json: string; etag?: string } | null> {
-  if (!temBlob()) {
+  if (!naNetlify()) {
     const dados = await lerLocal(CONTEUDO);
     return dados && { json: dados.toString("utf8") };
   }
-  const r = await get(CONTEUDO, { access: "private", useCache: false });
-  if (!r || r.statusCode !== 200) return null;
-  // Conteúdo comprimido chega com a versão marcada como fraca (W/"..."), que o ifMatch da gravação recusa.
-  return { json: await new Response(r.stream).text(), etag: r.blob.etag.replace(/^W\//, "") };
+  const r = await loja().getWithMetadata(CONTEUDO, { type: "text" });
+  // Conteúdo comprimido pode chegar com a versão marcada como fraca (W/"..."), que a gravação condicional recusa.
+  return r && { json: r.data, etag: r.etag?.replace(/^W\//, "") };
 }
 
+/** `etag` é a versão que foi lida; sem ela, só grava se ainda não existir nada. */
 export async function gravarConteudo(json: string, etag?: string) {
-  if (!temBlob()) return gravarLocal(CONTEUDO, json);
-  try {
-    await put(CONTEUDO, json, {
-      access: "private",
-      contentType: "application/json",
-      ...(etag ? { ifMatch: etag } : {}),
-    });
-  } catch (e) {
-    if (e instanceof BlobPreconditionFailedError) throw new Conflito();
-    throw e;
-  }
+  if (!naNetlify()) return gravarLocal(CONTEUDO, json);
+  const { modified } = await loja().set(CONTEUDO, json, etag ? { onlyIfMatch: etag } : { onlyIfNew: true });
+  if (!modified) throw new Conflito();
 }
 
 export async function gravarFoto(nome: string, dados: Buffer) {
-  if (!temBlob()) return gravarLocal(`fotos/${nome}`, dados);
-  await put(`fotos/${nome}`, dados, { access: "private", contentType: "image/jpeg" });
+  if (!naNetlify()) return gravarLocal(`fotos/${nome}`, dados);
+  await loja().set(`fotos/${nome}`, new Uint8Array(dados).buffer);
 }
 
 export async function lerFoto(nome: string): Promise<BodyInit | null> {
-  if (!temBlob()) {
+  if (!naNetlify()) {
     const dados = await lerLocal(`fotos/${nome}`);
     return dados && new Uint8Array(dados);
   }
-  const r = await get(`fotos/${nome}`, { access: "private" });
-  return r?.statusCode === 200 ? r.stream : null;
+  return loja().get(`fotos/${nome}`, { type: "stream" });
 }

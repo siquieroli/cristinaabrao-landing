@@ -17,9 +17,8 @@ export async function generateMetadata({ params }: LayoutProps<"/[idioma]">): Pr
   const { idioma } = await params;
   if (!ehIdioma(idioma)) notFound();
   const site = await lerSite();
-  const dominio = process.env.VERCEL_PROJECT_PRODUCTION_URL;
   return {
-    metadataBase: new URL(dominio ? `https://${dominio}` : "http://localhost:3000"),
+    metadataBase: new URL(process.env.URL ?? "http://localhost:3000"),
     title: `${site.nome} — ${traduzir(site.apresentacao.selo, idioma)}`,
     description: traduzir(site.descricao, idioma),
     icons: { icon: "/assets/images/logo.svg", apple: "/assets/images/logo.svg" },

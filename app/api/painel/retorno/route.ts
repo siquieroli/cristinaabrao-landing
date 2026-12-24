@@ -1,11 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { origemDe } from "@/servidor/origem";
 import { abrirSessao, autorizado, google } from "@/servidor/sessao";
 
 type Identidade = { iss?: string; aud?: string; exp?: number; email?: string; email_verified?: boolean };
 
 /** Volta do login do Google: confere a conta e abre a sessão do painel. */
 export async function GET(req: NextRequest) {
-  const { origin, searchParams } = req.nextUrl;
+  const { searchParams } = req.nextUrl;
+  const origin = origemDe(req);
   const voltar = (resultado: string) => {
     const r = NextResponse.redirect(new URL(`/?painel=${resultado}`, origin));
     r.headers.set("Cache-Control", "no-store");
