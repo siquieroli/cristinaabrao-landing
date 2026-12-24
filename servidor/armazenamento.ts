@@ -35,7 +35,8 @@ export async function lerConteudo(): Promise<{ json: string; etag?: string } | n
   }
   const r = await get(CONTEUDO, { access: "private", useCache: false });
   if (!r || r.statusCode !== 200) return null;
-  return { json: await new Response(r.stream).text(), etag: r.blob.etag };
+  // Conteúdo comprimido chega com a versão marcada como fraca (W/"..."), que o ifMatch da gravação recusa.
+  return { json: await new Response(r.stream).text(), etag: r.blob.etag.replace(/^W\//, "") };
 }
 
 export async function gravarConteudo(json: string, etag?: string) {
